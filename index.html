@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #14110f; }
+  * { box-sizing: border-box; }
+  a { color: #f2a86a; }
+  a:hover { color: #ff5f56; }
+  @keyframes blink { 0%, 50% { opacity: 1 } 50.01%, 100% { opacity: 0 } }
+  ::selection { background: #40332c; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: #2f2823; border-radius: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: clamp(10px, 2.5vw, 34px); background: {{c.bg}}; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;">
+  <div style="width: 100%; max-width: 1060px; flex: 1; min-height: 0; display: flex; flex-direction: column; background: {{c.panel}}; border: 1px solid {{c.border}}; border-radius: 11px; overflow: hidden; box-shadow: 0 30px 70px -20px rgba(0,0,0,.6);">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 11px 16px; background: {{c.bar}}; border-bottom: 1px solid {{c.border}};">
+      <div style="display: flex; gap: 7px;">
+        <span style="width: 11px; height: 11px; border-radius: 50%; background: #ff5f56;"></span>
+        <span style="width: 11px; height: 11px; border-radius: 50%; background: #ffbd2e;"></span>
+        <span style="width: 11px; height: 11px; border-radius: 50%; background: #27c93f;"></span>
+      </div>
+      <span style="flex: 1; text-align: center; font-size: 11.5px; letter-spacing: .06em; color: {{c.dim}};">chaitanya@portfolio — zsh — 96×34</span>
+      <span style="font-size: 11.5px; color: {{c.dim}};">{{themeName}}</span>
+    </div>
+    <div ref="{{outRef}}" onClick="{{focus}}" style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px 26px 4px; cursor: text;">
+      <div style="max-width: 92ch;">
+        <sc-for list="{{lines}}" as="ln" hint-placeholder-count="10">
+          <div style="display: flex; align-items: baseline; max-width: {{ln.mw}}; font-size: {{ln.fs}}; line-height: {{ln.lh}}; padding-left: {{ln.p}}; margin-bottom: {{ln.mb}};">
+            <span style="color: {{ln.preCol}}; white-space: pre;">{{ln.pre}}</span>
+            <a href="{{ln.href}}" target="_blank" rel="noopener" style="flex: 1; min-width: 0; color: {{ln.col}}; font-weight: {{ln.w}}; letter-spacing: {{ln.ls}}; text-decoration: {{ln.td}}; text-decoration-color: {{ln.tdc}}; text-underline-offset: 3px; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty;">{{ln.t}}</a>
+            <span style="color: {{ln.rCol}}; padding-left: 20px; white-space: pre; font-size: 12px;">{{ln.r}}</span>
+          </div>
+        </sc-for>
+        <div style="display: flex; align-items: baseline; font-size: 13.5px; line-height: 1.7; padding: 2px 0 26px;">
+          <span style="color: {{c.accent}}; white-space: pre;">{{prompt}} </span>
+          <sc-if value="{{caretIdle}}" hint-placeholder-val="{{true}}">
+            <span style="display: inline-block; width: 8px; height: 15px; background: {{c.fg}}; animation: blink 1.06s step-end infinite; transform: translateY(2px);"></span>
+          </sc-if>
+          <sc-if value="{{booted}}" hint-placeholder-val="{{false}}">
+            <input ref="{{inRef}}" value="{{input}}" onChange="{{onInput}}" onKeyDown="{{onKey}}" spellcheck="false" autocomplete="off" autocapitalize="off" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; padding: 0; margin: 0; font: inherit; font-size: 13.5px; color: {{c.fg}}; caret-color: {{c.accent}};" />
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 20px; padding: 9px 18px; background: {{c.bar}}; border-top: 1px solid {{c.border}}; font-size: 11px; letter-spacing: .05em; color: {{c.dim}};">
+      <span style="color: {{c.ok}};">● online</span>
+      <span>~/portfolio</span>
+      <span style="display: none;"></span>
+      <span style="margin-left: auto;">{{hint}}</span>
+      <span>up {{up}}</span>
+      <span style="color: {{c.fg}};">{{clock}}</span>
+    </div>
+  </div>
+  <sc-if value="{{scan}}" hint-placeholder-val="{{false}}">
+    <div style="position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 1px, rgba(0,0,0,0) 1px 3px); opacity: .5;"></div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;,&quot;amber&quot;,&quot;green&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;promptUser&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;guest&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;typeSpeed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0,&quot;max&quot;:3,&quot;step&quot;:0.5,&quot;tsType&quot;:&quot;number&quot;},&quot;scanlines&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  THEMES = {
+    dark:  { bg:'#14110f', panel:'#191512', bar:'#211c18', fg:'#e9e3da', dim:'#8b8078', accent:'#ff5f56', ok:'#8ecf9b', link:'#f2a86a', border:'#2f2823' },
+    light: { bg:'#eceae4', panel:'#faf8f4', bar:'#e7e2d9', fg:'#2b2622', dim:'#7d746c', accent:'#c8443a', ok:'#2f7d4f', link:'#a8511c', border:'#d9d3c8' },
+    amber: { bg:'#150e05', panel:'#1b1308', bar:'#23190c', fg:'#ffb43f', dim:'#9a6a1c', accent:'#ffd479', ok:'#ffc85c', link:'#ffdca0', border:'#33240f' },
+    green: { bg:'#050f08', panel:'#08160d', bar:'#0b1d11', fg:'#5ee08a', dim:'#2f7a4c', accent:'#b7f7cf', ok:'#8ff0b0', link:'#a6f0c2', border:'#123d22' },
+  };
+  state = { lines: [], input: '', theme: null, clock: '', up: '0s', booted: false };
+  outRef = React.createRef();
+  inRef = React.createRef();
+  hist = [];
+  hidx = 0;
+  t0 = Date.now();
+  data = null;
+
+  componentDidMount() {
+    this.tick();
+    this.timer = setInterval(() => this.tick(), 1000);
+    document.addEventListener('keydown', this.onGlobalKey);
+    import('./portfolio-data.js').then((m) => { this.data = m; this.boot(); });
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+    document.removeEventListener('keydown', this.onGlobalKey);
+    this.dead = true;
+  }
+  componentDidUpdate() {
+    const el = this.outRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }
+
+  onGlobalKey = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const el = this.inRef.current;
+    if (el && document.activeElement !== el) el.focus();
+  };
+  focus = () => { const el = this.inRef.current; if (el) el.focus(); };
+
+  tick() {
+    const s = Math.floor((Date.now() - this.t0) / 1000);
+    const up = s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's';
+    this.setState({ clock: new Date().toLocaleTimeString('en-GB'), up });
+  }
+  wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+  push(l) { if (!this.dead) this.setState((s) => ({ lines: [...s.lines, l] })); }
+  swap(l) { if (!this.dead) this.setState((s) => ({ lines: [...s.lines.slice(0, -1), l] })); }
+
+  async typeOut(lines) {
+    const speed = Number(this.props.typeSpeed ?? 1);
+    for (const l of lines) {
+      if (this.dead) return;
+      if (l.tw && speed > 0) {
+        const full = l.t;
+        this.push({ ...l, t: '' });
+        for (let i = 2; i < full.length + 2; i += 2) {
+          this.swap({ ...l, t: full.slice(0, i) });
+          await this.wait(11 / speed);
+        }
+        this.swap({ ...l, t: full });
+        await this.wait(120 / speed);
+      } else {
+        this.push(l);
+        if (speed > 0) await this.wait((l.d ?? 14) / speed);
+      }
+    }
+  }
+
+  prompt() { return (this.props.promptUser || 'guest') + '@chaitanya:~$'; }
+
+  async boot() {
+    const { PROFILE, banner } = this.data;
+    const seq = [
+      { pre: '$ ', t: 'ssh chaitanya@portfolio', tw: true },
+      { t: 'Last login: ' + new Date().toDateString() + ' on ttys001', role: 'dim', d: 160 },
+      { t: '' },
+      ...banner(PROFILE.short).map((b) => ({ t: b, role: 'accent', fs: '11.5px', lh: '1.12', d: 22 })),
+      { t: '' },
+      { t: PROFILE.name, w: '700', d: 60 },
+      { t: PROFILE.role + ' · ' + PROFILE.company + ' · ' + PROFILE.location, role: 'dim' },
+      { t: PROFILE.tagline, role: 'dim', d: 140 },
+      { t: '' },
+      ...PROFILE.highlights.map((h) => ({ pre: '-> ', preRole: 'accent', t: h, d: 90 })),
+      { t: '' },
+      ...this.helpLines(),
+    ];
+    await this.typeOut(seq);
+    this.setState({ booted: true }, this.focus);
+  }
+
+  hdr(label) {
+    return [
+      { t: label.toUpperCase(), role: 'accent', w: '700', ls: '.16em' },
+      { t: '─'.repeat(72), role: 'rule', lh: '1.3' },
+    ];
+  }
+  sectionLines(key) {
+    const s = this.data.SECTIONS[key];
+    const out = this.hdr(s.label);
+    for (const b of s.blocks) {
+      if (b.k === 'blank') out.push({ t: '' });
+      else if (b.k === 'h') out.push({ t: b.t, w: '700', r: b.r || '', mb: '10px' });
+      else if (b.k === 'sub') out.push({ t: b.t, role: 'dim', mb: '8px' });
+      else if (b.k === 'b') out.push({ pre: '-> ', preRole: 'accent', t: b.t, mb: '4px' });
+      else if (b.k === 'kv') out.push({ pre: (b.t + ' ->').padEnd(18), preRole: 'accent', t: b.v, mb: '3px' });
+      else if (b.k === 'a') out.push({ pre: '-> ', preRole: 'dim', t: b.t, href: b.href, role: 'link', mb: '4px' });
+      else if (b.k === 'p') out.push({ t: b.t, mb: '11px', mw: '78ch' });
+      else out.push({ t: b.t });
+    }
+    out.push({ t: '' });
+    return out;
+  }
+
+  cmdList() {
+    const extra = { help: 'show all available commands', ls: 'list portfolio sections', cat: 'cat <file> — display a section', guestbook: 'read or sign the guestbook', theme: 'switch between terminal themes', clear: 'clear the terminal' };
+    const rows = this.data.ORDER.map((k) => [k, this.data.SECTIONS[k].hint]);
+    return rows.concat(Object.entries(extra));
+  }
+  helpLines() {
+    const out = this.hdr('commands');
+    for (const [name, hint] of this.cmdList()) out.push({ pre: '  ' + name.padEnd(13), preRole: 'fg', t: hint, role: 'dim' });
+    out.push({ t: '' });
+    out.push({ t: 'Tab completes commands · ↑/↓ browses history · Ctrl+L clears the terminal', role: 'dim' });
+    out.push({ t: '' });
+    return out;
+  }
+
+  gbKey = 'cvr_term_guestbook';
+  guestbook(args) {
+    let entries = [];
+    try { entries = JSON.parse(localStorage.getItem(this.gbKey) || '[]'); } catch (e) { entries = []; }
+    if (args[0] === 'add' && args.length > 1) {
+      const msg = args.slice(1).join(' ').slice(0, 180);
+      entries.push({ m: msg, at: new Date().toISOString().slice(0, 10) });
+      localStorage.setItem(this.gbKey, JSON.stringify(entries.slice(-50)));
+      return [{ pre: '✓ ', preRole: 'ok', t: 'Signed. Thanks for stopping by.', role: 'dim' }, { t: '' }];
+    }
+    const out = this.hdr('guestbook');
+    if (!entries.length) out.push({ t: 'No entries yet. Sign it: guestbook add <message>', role: 'dim' });
+    else {
+      entries.slice().reverse().forEach((e) => out.push({ pre: e.at + '  ', preRole: 'dim', t: e.m }));
+      out.push({ t: '' }, { t: 'Add one: guestbook add <message>', role: 'dim' });
+    }
+    out.push({ t: '' });
+    return out;
+  }
+
+  run(raw) {
+    const cmd = raw.trim();
+    this.push({ pre: this.prompt() + ' ', preRole: 'accent', t: cmd });
+    if (!cmd) return;
+    this.hist.push(cmd);
+    this.hidx = this.hist.length;
+    const parts = cmd.split(/\s+/);
+    const n = parts[0].toLowerCase();
+    const args = parts.slice(1);
+    const S = this.data.SECTIONS;
+    const say = (lines) => this.typeOut(lines);
+
+    if (n === 'clear') return this.setState({ lines: [] });
+    if (n === 'help' || n === '?' || n === 'man') return say(this.helpLines());
+    if (S[n]) return say(this.sectionLines(n));
+    if (n === 'publications' || n === 'pubs' || n === 'paper') return say(this.sectionLines('research'));
+    if (n === 'work' || n === 'exp') return say(this.sectionLines('experience'));
+    if (n === 'guestbook' || n === 'sign') return say(this.guestbook(args));
+    if (n === 'ls' || n === 'dir') {
+      const files = this.data.ORDER.map((k) => (k === 'resume' ? 'resume.pdf' : k + '.md'));
+      return say([{ t: files.join('   '), role: 'link' }, { t: 'guestbook.log', role: 'link' }, { t: '' }]);
+    }
+    if (n === 'cat' || n === 'less' || n === 'open') {
+      const f = (args[0] || '').replace(/\.(md|pdf|log|txt)$/, '').toLowerCase();
+      if (f === 'guestbook') return say(this.guestbook([]));
+      if (S[f]) return say(this.sectionLines(f));
+      return say([{ pre: 'cat: ', preRole: 'accent', t: (args[0] || '') + ': no such file. Try `ls`.', role: 'dim' }, { t: '' }]);
+    }
+    if (n === 'theme') {
+      const t = (args[0] || '').toLowerCase();
+      if (this.THEMES[t]) { this.setState({ theme: t }); return say([{ pre: '✓ ', preRole: 'ok', t: 'theme → ' + t, role: 'dim' }, { t: '' }]); }
+      return say([{ t: 'usage: theme dark | light | amber | green', role: 'dim' }, { t: '' }]);
+    }
+    if (n === 'whoami') return say([{ t: this.props.promptUser || 'guest' }, { t: 'The other one is Chaitanya. Try `about`.', role: 'dim' }, { t: '' }]);
+    if (n === 'sudo') return say([{ t: (this.props.promptUser || 'guest') + ' is not in the sudoers file. This incident has been reported.', role: 'accent' }, { t: '' }]);
+    if (n === 'date') return say([{ t: new Date().toString() }, { t: '' }]);
+    if (n === 'pwd') return say([{ t: '/home/chaitanya/portfolio' }, { t: '' }]);
+    if (n === 'banner') return say([...this.data.banner(this.data.PROFILE.short).map((b) => ({ t: b, role: 'accent', fs: '11.5px', lh: '1.12', d: 20 })), { t: '' }]);
+    if (n === 'echo') return say([{ t: args.join(' ') }, { t: '' }]);
+    if (n === 'exit' || n === 'quit' || n === 'logout') return say([{ t: 'There is no exit. There is only `contact`.', role: 'dim' }, { t: '' }]);
+    if (n === 'pip' && args.join(' ') === 'install methodtracer') return say([{ t: 'Successfully installed methodtracer. (Really — it is on PyPI.)', role: 'ok' }, { pre: '↗ ', preRole: 'dim', t: 'pypi.org/project/methodtracer', href: 'https://pypi.org/project/methodtracer/', role: 'link' }, { t: '' }]);
+    return say([{ t: 'zsh: command not found: ' + n }, { t: 'Try `help`.', role: 'dim' }, { t: '' }]);
+  }
+
+  onInput = (e) => this.setState({ input: e.target.value });
+  onKey = (e) => {
+    if (e.key === 'Enter') {
+      const v = this.state.input;
+      this.setState({ input: '' });
+      this.run(v);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const v = this.state.input.trim().toLowerCase();
+      if (!v) return;
+      const names = this.cmdList().map((r) => r[0]);
+      const hit = names.filter((x) => x.startsWith(v));
+      if (hit.length === 1) this.setState({ input: hit[0] });
+      else if (hit.length > 1) this.typeOut([{ pre: this.prompt() + ' ', preRole: 'accent', t: v }, { t: hit.join('   '), role: 'dim' }, { t: '' }]);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (this.hidx > 0) { this.hidx--; this.setState({ input: this.hist[this.hidx] }); }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (this.hidx < this.hist.length - 1) { this.hidx++; this.setState({ input: this.hist[this.hidx] }); }
+      else { this.hidx = this.hist.length; this.setState({ input: '' }); }
+    } else if (e.key === 'l' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      this.setState({ lines: [] });
+    }
+  };
+
+  renderVals() {
+    const name = this.state.theme || this.props.theme || 'dark';
+    const c = this.THEMES[name] || this.THEMES.dark;
+    const col = (r) => ({ fg: c.fg, dim: c.dim, accent: c.accent, ok: c.ok, link: c.link, rule: c.border }[r] || c.fg);
+    return {
+      c, themeName: name, booted: this.state.booted,
+      prompt: this.prompt(), input: this.state.input,
+      caretIdle: !this.state.booted || this.state.input === '',
+      clock: this.state.clock, up: this.state.up,
+      hint: this.state.booted ? 'type `help`' : 'connecting…',
+      scan: this.props.scanlines ?? false,
+      outRef: this.outRef, inRef: this.inRef,
+      focus: this.focus, onInput: this.onInput, onKey: this.onKey,
+      lines: this.state.lines.map((l) => ({
+        t: l.t, pre: l.pre || '', r: l.r || '', href: l.href,
+        col: col(l.role || 'fg'), preCol: col(l.preRole || 'dim'), rCol: c.dim,
+        td: l.href ? 'underline' : 'none', tdc: c.border,
+        w: l.w || '400', p: l.p || '0px', fs: l.fs || '13.5px', lh: l.lh || '1.72', ls: l.ls || 'normal',
+        mb: l.mb || '0px', mw: l.mw || '92ch',
+      })),
+    };
+  }
+}
+
+</script>
+</body>
+</html>
