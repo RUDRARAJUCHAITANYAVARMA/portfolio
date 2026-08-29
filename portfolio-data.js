@@ -12,7 +12,6 @@ export const PROFILE = {
   phone: "+91 9182252030",
   tagline: "Python · Django · GraphQL · evolutionary algorithms · reinforcement learning",
   highlights: [
-    "Builds an enterprise performance-management platform used by more than 10,000 people across Deloitte.",
     "Created methodtracer, a zero-dependency Python call-tracing tool published on PyPI.",
     "Published research on a hybrid Genetic Algorithm and Reinforcement Learning approach to the Travelling Thief Problem at ICTCS 2025.",
     "Operates dailydigest.in, a serverless daily newsletter powered by GitHub Actions.",
